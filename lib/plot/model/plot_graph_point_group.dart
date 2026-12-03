@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:clickless_graph/plot/model/plot_graph_axis_binding.dart';
 import 'package:clickless_graph/plot/model/plot_graph_indicator_line.dart';
 import 'package:clickless_graph/plot/model/plot_graph_line_type.dart';
@@ -22,6 +24,7 @@ final class PlotGraphPointGroup {
     this.lineWidth = 1.5,
     this.dashedLineLength = 4,
     this.dashedLineGap = 2,
+    this.underLineGradationColor,
   });
 
   final List<PlotGraphPoint> points;
@@ -36,4 +39,5 @@ final class PlotGraphPointGroup {
   final double lineWidth;
   final double dashedLineLength;
   final double dashedLineGap;
+  final Color? underLineGradationColor;
 }
