@@ -25,7 +25,7 @@ final class PlotGraphPreview6App extends StatelessWidget {
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: const PlotGraph(
+            child: PlotGraph(
               data: _sampleData,
               theme: PlotGraphTheme(
                 axisMarkingLineColor: Color(0xFFDEE4EA),
@@ -42,7 +42,7 @@ final class PlotGraphPreview6App extends StatelessWidget {
 const _red = Color(0xFFFF4545);
 const _blue = Color(0xFF1CA4FF);
 
-const _sampleData = PlotGraphData(
+final _sampleData = PlotGraphData(
   xAxis: PlotGraphAxis(
     min: 0,
     max: 6,
@@ -64,6 +64,7 @@ const _sampleData = PlotGraphData(
   groups: [
     PlotGraphPointGroup(
       lineWidth: 1,
+      underLineGradationColor: _blue.withValues(alpha: 0.16),
       points: [
         PlotGraphPoint(
           x: 0,
