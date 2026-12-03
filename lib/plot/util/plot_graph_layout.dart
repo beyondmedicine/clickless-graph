@@ -86,7 +86,7 @@ final class PlotGraphLayout {
     final normalized = ((value.toDouble() - minValue) / (maxValue - minValue))
         .clamp(0.0, 1.0);
 
-    return left + (plot.width - step) * normalized;
+    return left + (plot.width - (gap != null ? gap * 2 : step)) * normalized;
   }
 
   double mapY(num value, PlotGraphAxis axis) {
