@@ -3,6 +3,7 @@ import 'package:clickless_graph/plot/model/plot_graph_axis.dart';
 import 'package:clickless_graph/plot/model/plot_graph_data.dart';
 import 'package:clickless_graph/plot/model/plot_graph_indicator_line.dart';
 import 'package:clickless_graph/plot/model/plot_graph_line_type.dart';
+import 'package:clickless_graph/plot/model/plot_graph_point.dart';
 import 'package:clickless_graph/plot/model/plot_graph_point_group.dart';
 import 'package:clickless_graph/plot/model/plot_graph_trend_line.dart';
 import 'package:clickless_graph/plot/model/plot_graph_type.dart';
@@ -312,6 +313,18 @@ final class PlotGraphPainter extends CustomPainter {
   }) {
     final points = [...group.points]..sort((a, b) => a.x.compareTo(b.x));
 
+    final underLineGradationColor = group.underLineGradationColor;
+
+    if (underLineGradationColor != null) {
+      _drawUnderLineGradation(
+        canvas: canvas,
+        layout: layout,
+        axis: axis,
+        points: points,
+        color: underLineGradationColor,
+      );
+    }
+
     for (var i = 0; i < points.length - 1; i += 1) {
       final y1 = points[i].y;
       final y2 = points[i + 1].y;
@@ -383,6 +396,75 @@ final class PlotGraphPainter extends CustomPainter {
         );
       }
     }
+  }
+
+  void _drawUnderLineGradation({
+    required Canvas canvas,
+    required PlotGraphLayout layout,
+    required PlotGraphAxis axis,
+    required List<PlotGraphPoint> points,
+    required Color color,
+  }) {
+    final baseline = layout.mapY(axis.min, axis);
+
+    final segments = <List<Offset>>[];
+    var current = <Offset>[];
+
+    for (final point in points) {
+      final y = point.y;
+
+      if (y == null) {
+        if (current.isNotEmpty) {
+          segments.add(current);
+          current = <Offset>[];
+        }
+        
+        continue;
+      }
+
+      current.add(Offset(layout.mapX(point.x), layout.mapY(y, axis)));
+    }
+
+    if (current.isNotEmpty) {
+      segments.add(current);
+    }
+
+    final drawableSegments = segments.where((segment) => segment.length > 1);
+
+    if (drawableSegments.isEmpty) {
+      return;
+    }
+
+    final top = drawableSegments
+        .expand((segment) => segment)
+        .map((offset) => offset.dy)
+        .reduce((a, b) => a < b ? a : b);
+
+    if (top >= baseline) {
+      return;
+    }
+
+    final path = Path();
+
+    for (final segment in drawableSegments) {
+      path.moveTo(segment.first.dx, baseline);
+
+      for (final offset in segment) {
+        path.lineTo(offset.dx, offset.dy);
+      }
+
+      path
+        ..lineTo(segment.last.dx, baseline)
+        ..close();
+    }
+
+    final shader = LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [color, color.withValues(alpha: 0)],
+    ).createShader(Rect.fromLTRB(0, top, 1, baseline));
+
+    canvas.drawPath(path, Paint()..shader = shader);
   }
 
   void _drawTrendLine(
