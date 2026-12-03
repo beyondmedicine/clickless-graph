@@ -20,6 +20,7 @@ final class PlotGraphTheme {
     this.legendAndBottomOfGraphGap = 16,
     this.legendItemsGap = 16,
     this.legendPointAndLegendLabelGap = 6,
+    this.yAxisAndbothDataXEndGap,
     this.axisMarkingLabelTextStyle = defaultAxisMarkingLabelTextStyle,
     this.verticalAxisLabelTextStyle = defaultVerticalAxisLabelTextStyle,
     this.pointLabelTextStyle = defaultPointLabelTextStyle,
@@ -48,6 +49,7 @@ final class PlotGraphTheme {
   final double legendAndBottomOfGraphGap;
   final double legendItemsGap;
   final double legendPointAndLegendLabelGap;
+  final double? yAxisAndbothDataXEndGap;
 
   final TextStyle axisMarkingLabelTextStyle;
   final TextStyle verticalAxisLabelTextStyle;
@@ -117,6 +119,7 @@ final class PlotGraphTheme {
     double? legendAndBottomOfGraphGap,
     double? legendItemsGap,
     double? legendPointAndLegendLabelGap,
+    double? yAxisAndbothDataXEndGap = double.nan,
     TextStyle? axisMarkingLabelTextStyle,
     TextStyle? verticalAxisLabelTextStyle,
     TextStyle? pointLabelTextStyle,
@@ -151,6 +154,10 @@ final class PlotGraphTheme {
     legendItemsGap: legendItemsGap ?? this.legendItemsGap,
     legendPointAndLegendLabelGap:
         legendPointAndLegendLabelGap ?? this.legendPointAndLegendLabelGap,
+    yAxisAndbothDataXEndGap:
+        !(yAxisAndbothDataXEndGap != null && yAxisAndbothDataXEndGap.isNaN)
+        ? yAxisAndbothDataXEndGap
+        : this.yAxisAndbothDataXEndGap,
     axisMarkingLabelTextStyle:
         axisMarkingLabelTextStyle ?? this.axisMarkingLabelTextStyle,
     verticalAxisLabelTextStyle:
@@ -187,6 +194,7 @@ final class PlotGraphTheme {
           legendAndBottomOfGraphGap == other.legendAndBottomOfGraphGap &&
           legendItemsGap == other.legendItemsGap &&
           legendPointAndLegendLabelGap == other.legendPointAndLegendLabelGap &&
+          yAxisAndbothDataXEndGap == other.yAxisAndbothDataXEndGap &&
           axisMarkingLabelTextStyle == other.axisMarkingLabelTextStyle &&
           verticalAxisLabelTextStyle == other.verticalAxisLabelTextStyle &&
           pointLabelTextStyle == other.pointLabelTextStyle &&
@@ -214,6 +222,7 @@ final class PlotGraphTheme {
     legendAndBottomOfGraphGap,
     legendItemsGap,
     legendPointAndLegendLabelGap,
+    yAxisAndbothDataXEndGap,
     axisMarkingLabelTextStyle,
     verticalAxisLabelTextStyle,
     pointLabelTextStyle,

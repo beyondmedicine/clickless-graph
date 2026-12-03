@@ -40,47 +40,53 @@ final class PlotGraphLayout {
   double mapX(num value) {
     final plot = plotArea;
 
-    if (data.xAxis.markers.isNotEmpty) {
-      final sortedMarkers = [...data.xAxis.markers]
-        ..sort((a, b) => a.value.compareTo(b.value));
-      final step = plot.width / sortedMarkers.length;
+    if (data.xAxis.markers.isEmpty) {
+      final minValue = data.xAxis.min.toDouble();
+      final maxValue = data.xAxis.max.toDouble();
 
-      if (sortedMarkers.length == 1) {
+      if (maxValue == minValue) {
         return plot.center.dx;
       }
 
-      for (var i = 0; i < sortedMarkers.length; i += 1) {
-        if ((sortedMarkers[i].value.toDouble() - value.toDouble()).abs() <
-            0.001) {
-          return plot.left + step * (i + 0.5);
-        }
-      }
+      final normalized = ((value.toDouble() - minValue) / (maxValue - minValue))
+          .clamp(0.0, 1.0);
 
-      final min = sortedMarkers.first.value.toDouble();
-      final max = sortedMarkers.last.value.toDouble();
-
-      if (max == min) {
-        return plot.center.dx;
-      }
-
-      final normalized = ((value.toDouble() - min) / (max - min)).clamp(
-        0.0,
-        1.0,
-      );
-
-      return plot.left + step / 2 + (plot.width - step) * normalized;
+      return plot.left + plot.width * normalized;
     }
 
-    final min = data.xAxis.min.toDouble();
-    final max = data.xAxis.max.toDouble();
-
-    if (max == min) {
+    if (data.xAxis.markers.length == 1) {
       return plot.center.dx;
     }
 
-    final normalized = ((value.toDouble() - min) / (max - min)).clamp(0.0, 1.0);
+    final gap = theme.yAxisAndbothDataXEndGap;
 
-    return plot.left + plot.width * normalized;
+    final sortedMarkers = [...data.xAxis.markers]
+      ..sort((a, b) => a.value.compareTo(b.value));
+
+    final step = gap != null
+        ? max(0, plot.width - 2 * gap) / (sortedMarkers.length - 1)
+        : plot.width / sortedMarkers.length;
+
+    final left = min(plot.center.dx, plot.left + (gap ?? (step / 2)));
+
+    for (var i = 0; i < sortedMarkers.length; i += 1) {
+      if ((sortedMarkers[i].value.toDouble() - value.toDouble()).abs() <
+          0.001) {
+        return left + step * i;
+      }
+    }
+
+    final minValue = sortedMarkers.first.value.toDouble();
+    final maxValue = sortedMarkers.last.value.toDouble();
+
+    if (maxValue == minValue) {
+      return plot.center.dx;
+    }
+
+    final normalized = ((value.toDouble() - minValue) / (maxValue - minValue))
+        .clamp(0.0, 1.0);
+
+    return left + step * (sortedMarkers.length - 1) * normalized;
   }
 
   double mapY(num value, PlotGraphAxis axis) {
