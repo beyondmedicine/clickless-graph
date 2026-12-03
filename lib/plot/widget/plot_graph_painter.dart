@@ -77,34 +77,42 @@ final class PlotGraphPainter extends CustomPainter {
       }
     }
 
-    // 그래프 데이터 그리기
-    for (final group in layout.sortedGroupsByZIndex) {
+    final sortedGroupsByZIndex = layout.sortedGroupsByZIndex;
+
+    // 그래프 데이터 그리기(막대 그래프만)
+    for (final group in sortedGroupsByZIndex.where(
+      (group) => group.type == PlotGraphType.bar,
+    )) {
       final axis = data.getAxisFromBinding(group.axisBinding);
 
-      if (axis == null) {
-        continue;
-      }
-
-      switch (group.type) {
-        case PlotGraphType.bar:
-          _drawBarPointGroup(
-            canvas: canvas,
-            layout: layout,
-            axis: axis,
-            group: group,
-          );
-        case PlotGraphType.line:
-          _drawLinePointGroup(
-            canvas: canvas,
-            layout: layout,
-            axis: axis,
-            group: group,
-          );
+      if (axis != null) {
+        _drawBarPointGroup(
+          canvas: canvas,
+          layout: layout,
+          axis: axis,
+          group: group,
+        );
       }
     }
 
     // 그래프 축 라인 그리기
     _drawAxisLines(canvas, plotArea);
+
+    // 그래프 데이터 그리기(라인 그래프만)
+    for (final group in sortedGroupsByZIndex.where(
+      (group) => group.type == PlotGraphType.line,
+    )) {
+      final axis = data.getAxisFromBinding(group.axisBinding);
+
+      if (axis != null) {
+        _drawLinePointGroup(
+          canvas: canvas,
+          layout: layout,
+          axis: axis,
+          group: group,
+        );
+      }
+    }
   }
 
   void _drawAxisLabels(Canvas canvas, Size size) {
