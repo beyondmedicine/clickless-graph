@@ -31,7 +31,7 @@ final class PlotGraphPreview5App extends StatelessWidget {
             padding: const EdgeInsets.all(24),
             child: PlotGraph(
               data: _sampleData,
-              theme: PlotGraphTheme().copyWith(backgroundColor: Colors.white),
+              theme: PlotGraphTheme(backgroundColor: Colors.white),
             ),
           ),
         ),
